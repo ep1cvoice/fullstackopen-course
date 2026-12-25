@@ -3,8 +3,10 @@ const { userExtractor } = require('../utils/middleware');
 const Blog = require('../models/blog');
 const User = require('../models/user');
 
+const creatorFields = { username: 1, name: 1 };
+
 blogsRouter.get('/', async (request, response) => {
-	const blogs = await Blog.find({}).populate('user', { username: 1, name: 1 });
+	const blogs = await Blog.find({}).populate('user', creatorFields);
 	response.json(blogs);
 });
 
@@ -17,6 +19,7 @@ blogsRouter.post('/', userExtractor, async (request, response) => {
 	user.blogs = user.blogs.concat(savedBlog._id);
 	await user.save();
 
+	await savedBlog.populate('user', creatorFields);
 	response.status(201).json(savedBlog);
 });
 
@@ -45,7 +48,7 @@ blogsRouter.put('/:id', async (request, response) => {
 		request.params.id,
 		{ title, author, url, likes },
 		{ returnDocument: 'after', runValidators: true },
-	);
+	).populate('user', creatorFields);
 
 	if (!updatedBlog) {
 		return response.status(404).end();

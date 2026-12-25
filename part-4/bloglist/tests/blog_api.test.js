@@ -195,6 +195,7 @@ test('likes of a blog can be updated', async () => {
 		.expect('Content-Type', /application\/json/);
 
 	assert.strictEqual(response.body.likes, blogToUpdate.likes + 1);
+	assert.deepStrictEqual(response.body.user, blogToUpdate.user);
 
 	const blogsAtEnd = await api.get('/api/blogs');
 	const updated = blogsAtEnd.body.find((b) => b.id === blogToUpdate.id);
@@ -241,7 +242,8 @@ test('the user identified by the token becomes the blog creator', async () => {
 	const other = await User.findOne({ username: 'other' });
 	const root = await User.findOne({ username: 'root' });
 
-	assert.strictEqual(response.body.user, other.id);
+	assert.strictEqual(response.body.user.id, other.id);
+	assert.strictEqual(response.body.user.name, 'Other User');
 	assert.ok(other.blogs.some((id) => id.toString() === response.body.id));
 	assert.strictEqual(root.blogs.length, initialBlogs.length);
 });
