@@ -89,6 +89,21 @@ const App = () => {
     }
   }
 
+  const removeBlog = async blog => {
+    if (!window.confirm(`Remove blog ${blog.title} by ${blog.author}?`)) {
+      return
+    }
+
+    try {
+      await blogService.remove(blog.id)
+
+      setBlogs(blogs => blogs.filter(b => b.id !== blog.id))
+      showNotification(`blog ${blog.title} removed`)
+    } catch {
+      showNotification('could not remove blog')
+    }
+  }
+
   if (user === null) {
     return (
       <div>
@@ -132,7 +147,13 @@ const App = () => {
         <BlogForm createBlog={addBlog} />
       </Togglable>
       {blogsByLikes.map(blog =>
-        <Blog key={blog.id} blog={blog} likeBlog={likeBlog} />
+        <Blog
+          key={blog.id}
+          blog={blog}
+          likeBlog={likeBlog}
+          removeBlog={removeBlog}
+          isOwner={blog.user?.username === user.username}
+        />
       )}
     </div>
   )
