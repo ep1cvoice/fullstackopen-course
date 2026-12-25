@@ -121,6 +121,8 @@ const App = () => {
     )
   }
 
+  const blogsByLikes = [...blogs].sort((a, b) => b.likes - a.likes)
+
   return (
     <div>
       <h2>blogs</h2>
@@ -129,7 +131,7 @@ const App = () => {
       <Togglable buttonLabel="create new blog" ref={blogFormRef}>
         <BlogForm createBlog={addBlog} />
       </Togglable>
-      {blogs.map(blog =>
+      {blogsByLikes.map(blog =>
         <Blog key={blog.id} blog={blog} likeBlog={likeBlog} />
       )}
     </div>
