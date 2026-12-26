@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import Blog from './Blog'
 
@@ -19,4 +20,14 @@ test('renders title and author, but not url or likes by default', () => {
 
   expect(screen.queryByText(blog.url)).not.toBeInTheDocument()
   expect(screen.queryByText(/likes/)).not.toBeInTheDocument()
+})
+
+test('renders url and likes after clicking the view button', async () => {
+  const user = userEvent.setup()
+  render(<Blog blog={blog} />)
+
+  await user.click(screen.getByRole('button', { name: 'view' }))
+
+  expect(screen.getByText(blog.url)).toBeVisible()
+  expect(screen.getByText(/likes 5/)).toBeVisible()
 })
