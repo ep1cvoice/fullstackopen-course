@@ -1,7 +1,20 @@
 const { test, expect, describe, beforeEach } = require('@playwright/test')
+const { loginWith } = require('./helper')
+
+const user = {
+  username: 'e2e-user',
+  name: 'E2E User',
+  password: 'sekret'
+}
 
 describe('Blog app', () => {
-  beforeEach(async ({ page }) => {
+  beforeEach(async ({ page, request }) => {
+    const reset = await request.post('/api/testing/reset')
+    expect(reset.status(), 'backend must run with npm run start:test').toBe(204)
+
+    const created = await request.post('/api/users', { data: user })
+    expect(created.status()).toBe(201)
+
     await page.goto('/')
   })
 
@@ -10,5 +23,20 @@ describe('Blog app', () => {
     await expect(page.getByLabel('username')).toBeVisible()
     await expect(page.getByLabel('password')).toBeVisible()
     await expect(page.getByRole('button', { name: 'login' })).toBeVisible()
+  })
+
+  describe('Login', () => {
+    test('succeeds with correct credentials', async ({ page }) => {
+      await loginWith(page, user.username, user.password)
+
+      await expect(page.getByText(`${user.name} is logged in`)).toBeVisible()
+    })
+
+    test('fails with wrong credentials', async ({ page }) => {
+      await loginWith(page, user.username, 'wrong')
+
+      await expect(page.getByText('invalid credentials')).toBeVisible()
+      await expect(page.getByText(`${user.name} is logged in`)).not.toBeVisible()
+    })
   })
 })

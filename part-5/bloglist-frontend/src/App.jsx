@@ -142,7 +142,7 @@ const App = () => {
     <div>
       <h2>blogs</h2>
       <Notification message={notification} />
-      <p>{user.name} islogged in <button onClick={handleLogout}>logout</button></p>
+      <p>{user.name} is logged in <button onClick={handleLogout}>logout</button></p>
       <Togglable buttonLabel="create new blog" ref={blogFormRef}>
         <BlogForm createBlog={addBlog} />
       </Togglable>
