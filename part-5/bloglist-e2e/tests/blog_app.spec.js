@@ -7,6 +7,12 @@ const user = {
   password: 'sekret'
 }
 
+const otherUser = {
+  username: 'e2e-other',
+  name: 'Other User',
+  password: 'sekret'
+}
+
 const blog = {
   title: 'Testing with Playwright',
   author: 'Test Author',
@@ -76,6 +82,23 @@ describe('Blog app', () => {
 
       await expect(page.getByText(`blog ${blog.title} removed`)).toBeVisible()
       await expect(page.getByText(`${blog.title} ${blog.author}`)).not.toBeVisible()
+    })
+
+    test('only the creator of a blog sees the remove button', async ({ page, request }) => {
+      const created = await request.post('/api/users', { data: otherUser })
+      expect(created.status()).toBe(201)
+
+      await createBlog(page, blog)
+      await page.getByRole('button', { name: 'view' }).click()
+      await expect(page.getByRole('button', { name: 'remove' })).toBeVisible()
+
+      await page.getByRole('button', { name: 'logout' }).click()
+      await loginWith(page, otherUser.username, otherUser.password)
+      await expect(page.getByText(`${otherUser.name} is logged in`)).toBeVisible()
+
+      await page.getByRole('button', { name: 'view' }).click()
+      await expect(page.getByText('likes 0')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'remove' })).not.toBeVisible()
     })
   })
 })
