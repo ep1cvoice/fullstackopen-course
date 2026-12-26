@@ -1,5 +1,5 @@
 const { test, expect, describe, beforeEach } = require('@playwright/test')
-const { loginWith, createBlog } = require('./helper')
+const { loginWith, createBlog, likeBlog } = require('./helper')
 
 const user = {
   username: 'e2e-user',
@@ -99,6 +99,23 @@ describe('Blog app', () => {
       await page.getByRole('button', { name: 'view' }).click()
       await expect(page.getByText('likes 0')).toBeVisible()
       await expect(page.getByRole('button', { name: 'remove' })).not.toBeVisible()
+    })
+
+    test('blogs are ordered by likes, the most liked first', async ({ page }) => {
+      for (const title of ['First blog', 'Second blog', 'Third blog']) {
+        await createBlog(page, { ...blog, title })
+        await expect(page.locator('.blog').filter({ hasText: title })).toBeVisible()
+      }
+
+      await likeBlog(page, 'First blog', 1)
+      await likeBlog(page, 'Second blog', 3)
+      await likeBlog(page, 'Third blog', 2)
+
+      await expect(page.locator('.blog')).toContainText([
+        'Second blog',
+        'Third blog',
+        'First blog'
+      ])
     })
   })
 })
