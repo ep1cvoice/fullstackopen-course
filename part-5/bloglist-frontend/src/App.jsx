@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Container, createTheme, CssBaseline, ThemeProvider } from '@mui/material'
+import { Container, createTheme, CssBaseline, ThemeProvider, Typography } from '@mui/material'
 import { Routes, Route, useMatch, useNavigate } from 'react-router-dom'
 import Blog from './components/Blog'
 import BlogForm from './components/BlogForm'
@@ -134,7 +134,13 @@ const App = () => {
         <Routes>
           <Route path="/" element={
             <div>
-              <h2>blogs</h2>
+              <Typography
+                variant="h5"
+                component="h2"
+                sx={{ mt: 4, mb: 2, textTransform: 'uppercase' }}
+              >
+                blogs
+              </Typography>
               <BlogList blogs={blogs} />
             </div>
           } />

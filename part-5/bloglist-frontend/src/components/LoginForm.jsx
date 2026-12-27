@@ -21,7 +21,7 @@ const LoginForm = ({ login }) => {
 
   return (
     <Paper variant="outlined" sx={{ maxWidth: 400, mx: 'auto', mt: 4, p: 3 }}>
-      <Typography variant="h5" component="h2" sx={{ mb: 3 }} style={{ textTransform: "uppercase" }}>
+      <Typography variant="h5" component="h2" sx={{ mb: 3 }} style={{ textTransform: 'uppercase' }}>
         log in
       </Typography>
       <Stack component="form" spacing={2} onSubmit={handleSubmit}>
