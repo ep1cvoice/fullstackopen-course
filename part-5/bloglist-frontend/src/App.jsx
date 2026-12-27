@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { Container, createTheme, CssBaseline, ThemeProvider } from '@mui/material'
 import { Routes, Route, useMatch, useNavigate } from 'react-router-dom'
 import Blog from './components/Blog'
 import BlogForm from './components/BlogForm'
@@ -8,6 +9,20 @@ import Navigation from './components/Navigation'
 import Notification from './components/Notification'
 import blogService from './services/blogs'
 import loginService from './services/login'
+
+const theme = createTheme({
+  palette: { background: { default: '#eef0f3' } },
+  components: {
+    MuiOutlinedInput: {
+      styleOverrides: {
+        // covers the browser's autofill colour, which skips the icon
+        input: {
+          '&:-webkit-autofill': { WebkitBoxShadow: '0 0 0 100px #fff inset' }
+        }
+      }
+    }
+  }
+})
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -32,9 +47,9 @@ const App = () => {
     }
   }, [])
 
-  const showNotification = message => {
+  const showNotification = (message, severity = 'success') => {
     clearTimeout(timeoutRef.current)
-    setNotification(message)
+    setNotification({ message, severity })
     timeoutRef.current = setTimeout(() => {
       setNotification(null)
     }, 5000)
@@ -49,7 +64,7 @@ const App = () => {
       setUser(user)
       navigate('/')
     } catch {
-      showNotification('invalid credentials')
+      showNotification('invalid credentials', 'error')
     }
   }
 
@@ -68,7 +83,7 @@ const App = () => {
       navigate('/')
       return true
     } catch {
-      showNotification('could not create blog')
+      showNotification('could not create blog', 'error')
       return false
     }
   }
@@ -85,7 +100,7 @@ const App = () => {
 
       setBlogs(blogs => blogs.map(b => b.id === updatedBlog.id ? updatedBlog : b))
     } catch {
-      showNotification('could not like blog')
+      showNotification('could not like blog', 'error')
     }
   }
 
@@ -101,7 +116,7 @@ const App = () => {
       showNotification(`blog ${blog.title} removed`)
       navigate('/')
     } catch {
-      showNotification('could not remove blog')
+      showNotification('could not remove blog', 'error')
     }
   }
 
@@ -110,31 +125,34 @@ const App = () => {
     : null
 
   return (
-    <div>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
       <Navigation user={user} logout={logout} />
-      <Notification message={notification} />
+      <Container maxWidth="md">
+        <Notification notification={notification} />
 
-      <Routes>
-        <Route path="/" element={
-          <div>
-            <h2>blogs</h2>
-            <BlogList blogs={blogs} />
-          </div>
-        } />
-        <Route path="/blogs/:id" element={
-          selectedBlog && (
-            <Blog
-              blog={selectedBlog}
-              likeBlog={user ? likeBlog : null}
-              removeBlog={removeBlog}
-              isOwner={user !== null && selectedBlog.user?.username === user.username}
-            />
-          )
-        } />
-        <Route path="/create" element={user && <BlogForm createBlog={addBlog} />} />
-        <Route path="/login" element={<LoginForm login={login} />} />
-      </Routes>
-    </div>
+        <Routes>
+          <Route path="/" element={
+            <div>
+              <h2>blogs</h2>
+              <BlogList blogs={blogs} />
+            </div>
+          } />
+          <Route path="/blogs/:id" element={
+            selectedBlog && (
+              <Blog
+                blog={selectedBlog}
+                likeBlog={user ? likeBlog : null}
+                removeBlog={removeBlog}
+                isOwner={user !== null && selectedBlog.user?.username === user.username}
+              />
+            )
+          } />
+          <Route path="/create" element={user && <BlogForm createBlog={addBlog} />} />
+          <Route path="/login" element={<LoginForm login={login} />} />
+        </Routes>
+      </Container>
+    </ThemeProvider>
   )
 }
 
