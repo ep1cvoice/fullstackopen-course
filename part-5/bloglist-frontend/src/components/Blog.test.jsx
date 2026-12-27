@@ -12,32 +12,35 @@ const blog = {
   user: { id: '1', username: 'test1', name: 'Test' }
 }
 
-test('renders title and author, but not url or likes by default', () => {
-  render(<Blog blog={blog} />)
+test('shows blog info and likes but no buttons to a logged out user', () => {
+  render(<Blog blog={blog} likeBlog={null} isOwner={false} />)
 
   expect(screen.getByText(/Go To Statement Considered Harmful/)).toBeVisible()
   expect(screen.getByText(/Edsger W. Dijkstra/)).toBeVisible()
-
-  expect(screen.queryByText(blog.url)).not.toBeInTheDocument()
-  expect(screen.queryByText(/likes/)).not.toBeInTheDocument()
-})
-
-test('renders url and likes after clicking the view button', async () => {
-  const user = userEvent.setup()
-  render(<Blog blog={blog} />)
-
-  await user.click(screen.getByRole('button', { name: 'view' }))
-
   expect(screen.getByText(blog.url)).toBeVisible()
   expect(screen.getByText(/likes 5/)).toBeVisible()
+
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
+})
+
+test('shows only the like button to a logged in user who is not the creator', () => {
+  render(<Blog blog={blog} likeBlog={vi.fn()} isOwner={false} />)
+
+  expect(screen.getByRole('button', { name: 'like' })).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'remove' })).not.toBeInTheDocument()
+})
+
+test('shows also the remove button to the creator', () => {
+  render(<Blog blog={blog} likeBlog={vi.fn()} isOwner={true} />)
+
+  expect(screen.getByRole('button', { name: 'like' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'remove' })).toBeVisible()
 })
 
 test('clicking the like button twice calls the event handler twice', async () => {
   const likeBlog = vi.fn()
   const user = userEvent.setup()
   render(<Blog blog={blog} likeBlog={likeBlog} />)
-
-  await user.click(screen.getByRole('button', { name: 'view' }))
 
   const likeButton = screen.getByRole('button', { name: 'like' })
   await user.click(likeButton)
