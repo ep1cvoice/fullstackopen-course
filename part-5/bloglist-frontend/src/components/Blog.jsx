@@ -22,7 +22,9 @@ const Blog = ({ blog, likeBlog, removeBlog, isOwner }) => {
           <div><a href={blog.url}>{blog.url}</a></div>
           <div>
             likes {blog.likes}{' '}
-            <button type="button" onClick={() => likeBlog(blog)}>like</button>
+            {likeBlog && (
+              <button type="button" onClick={() => likeBlog(blog)}>like</button>
+            )}
           </div>
           <div>{blog.user?.name}</div>
           {isOwner && (

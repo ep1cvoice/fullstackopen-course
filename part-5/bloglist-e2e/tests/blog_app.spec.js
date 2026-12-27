@@ -27,10 +27,10 @@ describe('Blog app', () => {
     const created = await request.post('/api/users', { data: user })
     expect(created.status()).toBe(201)
 
-    await page.goto('/')
+    await page.goto('/login')
   })
 
-  test('login form is shown by default', async ({ page }) => {
+  test('login form is shown on the login page', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Log in to application' })).toBeVisible()
     await expect(page.getByLabel('username')).toBeVisible()
     await expect(page.getByLabel('password')).toBeVisible()
@@ -93,6 +93,7 @@ describe('Blog app', () => {
       await expect(page.getByRole('button', { name: 'remove' })).toBeVisible()
 
       await page.getByRole('button', { name: 'logout' }).click()
+      await page.getByRole('link', { name: 'login' }).click()
       await loginWith(page, otherUser.username, otherUser.password)
       await expect(page.getByText(`${otherUser.name} is logged in`)).toBeVisible()
 
