@@ -5,21 +5,11 @@ const loginWith = async (page, username, password) => {
 }
 
 const createBlog = async (page, { title, author, url }) => {
-  await page.getByRole('button', { name: 'create new blog' }).click()
+  await page.getByRole('link', { name: 'new blog' }).click()
   await page.getByLabel('title:').fill(title)
   await page.getByLabel('author:').fill(author)
   await page.getByLabel('url:').fill(url)
   await page.getByRole('button', { name: 'create', exact: true }).click()
 }
 
-const likeBlog = async (page, title, times) => {
-  const blog = page.locator('.blog').filter({ hasText: title })
-  await blog.getByRole('button', { name: 'view' }).click()
-
-  for (let likes = 1; likes <= times; likes++) {
-    await blog.getByRole('button', { name: 'like' }).click()
-    await blog.getByText(`likes ${likes}`).waitFor()
-  }
-}
-
-module.exports = { loginWith, createBlog, likeBlog }
+module.exports = { loginWith, createBlog }

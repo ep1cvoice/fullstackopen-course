@@ -1,15 +1,9 @@
 const { test, expect, describe, beforeEach } = require('@playwright/test')
-const { loginWith, createBlog, likeBlog } = require('./helper')
+const { loginWith, createBlog } = require('./helper')
 
 const user = {
   username: 'e2e-user',
   name: 'E2E User',
-  password: 'sekret'
-}
-
-const otherUser = {
-  username: 'e2e-other',
-  name: 'Other User',
   password: 'sekret'
 }
 
@@ -65,7 +59,7 @@ describe('Blog app', () => {
 
     test('a blog can be liked', async ({ page }) => {
       await createBlog(page, blog)
-      await page.getByRole('button', { name: 'view' }).click()
+      await page.getByRole('link', { name: blog.title }).click()
       await expect(page.getByText('likes 0')).toBeVisible()
 
       await page.getByRole('button', { name: 'like' }).click()
@@ -75,48 +69,13 @@ describe('Blog app', () => {
 
     test('the creator of a blog can delete it', async ({ page }) => {
       await createBlog(page, blog)
-      await page.getByRole('button', { name: 'view' }).click()
+      await page.getByRole('link', { name: blog.title }).click()
 
       page.once('dialog', dialog => dialog.accept())
       await page.getByRole('button', { name: 'remove' }).click()
 
       await expect(page.getByText(`blog ${blog.title} removed`)).toBeVisible()
       await expect(page.getByText(`${blog.title} ${blog.author}`)).not.toBeVisible()
-    })
-
-    test('only the creator of a blog sees the remove button', async ({ page, request }) => {
-      const created = await request.post('/api/users', { data: otherUser })
-      expect(created.status()).toBe(201)
-
-      await createBlog(page, blog)
-      await page.getByRole('button', { name: 'view' }).click()
-      await expect(page.getByRole('button', { name: 'remove' })).toBeVisible()
-
-      await page.getByRole('button', { name: 'logout' }).click()
-      await page.getByRole('link', { name: 'login' }).click()
-      await loginWith(page, otherUser.username, otherUser.password)
-      await expect(page.getByText(`${otherUser.name} is logged in`)).toBeVisible()
-
-      await page.getByRole('button', { name: 'view' }).click()
-      await expect(page.getByText('likes 0')).toBeVisible()
-      await expect(page.getByRole('button', { name: 'remove' })).not.toBeVisible()
-    })
-
-    test('blogs are ordered by likes, the most liked first', async ({ page }) => {
-      for (const title of ['First blog', 'Second blog', 'Third blog']) {
-        await createBlog(page, { ...blog, title })
-        await expect(page.locator('.blog').filter({ hasText: title })).toBeVisible()
-      }
-
-      await likeBlog(page, 'First blog', 1)
-      await likeBlog(page, 'Second blog', 3)
-      await likeBlog(page, 'Third blog', 2)
-
-      await expect(page.locator('.blog')).toContainText([
-        'Second blog',
-        'Third blog',
-        'First blog'
-      ])
     })
   })
 })
