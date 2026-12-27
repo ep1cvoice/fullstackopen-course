@@ -1,18 +1,20 @@
-import Blog from './Blog'
+import { Link } from 'react-router-dom'
 
-const BlogList = ({ blogs, user, likeBlog, removeBlog }) => {
+const BlogList = ({ blogs }) => {
   const blogsByLikes = [...blogs].sort((a, b) => b.likes - a.likes)
+
+  const blogStyle = {
+    padding: 8,
+    border: '1px solid',
+    marginBottom: 8
+  }
 
   return (
     <div>
       {blogsByLikes.map(blog =>
-        <Blog
-          key={blog.id}
-          blog={blog}
-          likeBlog={user ? likeBlog : null}
-          removeBlog={removeBlog}
-          isOwner={user !== null && blog.user?.username === user.username}
-        />
+        <div key={blog.id} className="blog" style={blogStyle}>
+          <Link to={`/blogs/${blog.id}`}>{blog.title} {blog.author}</Link>
+        </div>
       )}
     </div>
   )

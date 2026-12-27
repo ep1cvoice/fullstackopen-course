@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
-import { Routes, Route, useNavigate } from 'react-router-dom'
+import { Routes, Route, useMatch, useNavigate } from 'react-router-dom'
+import Blog from './components/Blog'
 import BlogForm from './components/BlogForm'
 import BlogList from './components/BlogList'
 import LoginForm from './components/LoginForm'
@@ -16,6 +17,7 @@ const App = () => {
   const timeoutRef = useRef(null)
   const blogFormRef = useRef(null)
   const navigate = useNavigate()
+  const match = useMatch('/blogs/:id')
 
   useEffect(() => {
     blogService.getAll().then(blogs =>
@@ -104,6 +106,10 @@ const App = () => {
     }
   }
 
+  const selectedBlog = match
+    ? blogs.find(blog => blog.id === match.params.id)
+    : null
+
   return (
     <div>
       <Navigation user={user} logout={logout} />
@@ -118,13 +124,18 @@ const App = () => {
                 <BlogForm createBlog={addBlog} />
               </Togglable>
             )}
-            <BlogList
-              blogs={blogs}
-              user={user}
-              likeBlog={likeBlog}
-              removeBlog={removeBlog}
-            />
+            <BlogList blogs={blogs} />
           </div>
+        } />
+        <Route path="/blogs/:id" element={
+          selectedBlog && (
+            <Blog
+              blog={selectedBlog}
+              likeBlog={user ? likeBlog : null}
+              removeBlog={removeBlog}
+              isOwner={user !== null && selectedBlog.user?.username === user.username}
+            />
+          )
         } />
         <Route path="/login" element={<LoginForm login={login} />} />
       </Routes>
