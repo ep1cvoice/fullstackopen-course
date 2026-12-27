@@ -9,6 +9,7 @@ const Navigation = ({ user, logout }) => {
       {user
         ? (
           <>
+            <Link style={itemStyle} to="/create">new blog</Link>
             <span style={itemStyle}>{user.name} is logged in</span>
             <button type="button" onClick={logout}>logout</button>
           </>

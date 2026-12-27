@@ -6,7 +6,6 @@ import BlogList from './components/BlogList'
 import LoginForm from './components/LoginForm'
 import Navigation from './components/Navigation'
 import Notification from './components/Notification'
-import Togglable from './components/Togglable'
 import blogService from './services/blogs'
 import loginService from './services/login'
 
@@ -15,7 +14,6 @@ const App = () => {
   const [user, setUser] = useState(null)
   const [notification, setNotification] = useState(null)
   const timeoutRef = useRef(null)
-  const blogFormRef = useRef(null)
   const navigate = useNavigate()
   const match = useMatch('/blogs/:id')
 
@@ -65,9 +63,9 @@ const App = () => {
     try {
       const blog = await blogService.create(newBlog)
 
-      blogFormRef.current.toggleVisibility()
       setBlogs(blogs.concat(blog))
       showNotification(`a new blog ${blog.title} by ${blog.author} added`)
+      navigate('/')
       return true
     } catch {
       showNotification('could not create blog')
@@ -101,6 +99,7 @@ const App = () => {
 
       setBlogs(blogs => blogs.filter(b => b.id !== blog.id))
       showNotification(`blog ${blog.title} removed`)
+      navigate('/')
     } catch {
       showNotification('could not remove blog')
     }
@@ -119,11 +118,6 @@ const App = () => {
         <Route path="/" element={
           <div>
             <h2>blogs</h2>
-            {user && (
-              <Togglable buttonLabel="create new blog" ref={blogFormRef}>
-                <BlogForm createBlog={addBlog} />
-              </Togglable>
-            )}
             <BlogList blogs={blogs} />
           </div>
         } />
@@ -137,6 +131,7 @@ const App = () => {
             />
           )
         } />
+        <Route path="/create" element={user && <BlogForm createBlog={addBlog} />} />
         <Route path="/login" element={<LoginForm login={login} />} />
       </Routes>
     </div>
